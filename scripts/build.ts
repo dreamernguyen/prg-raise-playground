@@ -53,7 +53,13 @@ bundleExtensions.on("message", (msg: Message) => {
 
       childProcesses.serveGui = fork(webpack, flags, options);
 
-      if (!watch) childProcesses.serveGui.on("exit", copyOverBuild);
+      if (!watch) childProcesses.serveGui.on("exit", (code) => {
+        if (code && code !== 0) {
+          console.error(`Webpack exited with code ${code}`);
+          process.exit(code);
+        }
+        copyOverBuild();
+      });
 
       break;
   }

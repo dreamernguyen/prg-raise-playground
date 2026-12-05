@@ -86,8 +86,8 @@ export const getThirdPartyPlugins = (customizations?: { tsTransformers?: Program
   terser(),
 ];
 
-export const getOutputOptions = ({ id: name, bundleDestination: file }: BundleInfo, overrides?: OutputOptions): OutputOptions =>
-  ({ file, name, format: "iife", compact: true, sourcemap: true, ...(overrides || {}) });
+export const getOutputOptions = ({ id: name, bundleDestination: file, watch: doWatch }: BundleInfo, overrides?: OutputOptions): OutputOptions =>
+  ({ file, name, format: "iife", compact: true, sourcemap: Boolean(doWatch), ...(overrides || {}) });
 
 export const logEvents = (watcher: RollupWatcher, { name }: BundleInfo) => {
   const prefix = `[rollup] ${name}: `;

@@ -1,36 +1,42 @@
-name: Build and Deploy
-on: [push]
+name: Build DreamerN RAISE Playground
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [18]
     steps:
-    - uses: actions/checkout@v3
-      with:
-        submodules: true
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v1
-      with:
-        node-version: ${{ matrix.node-version }}
-    - uses: pnpm/action-setup@v4
-      with:
-        version: 9.1.2
-    - name: install & build
-      run: pnpm build
-      env:
-        CI: true
-    - name: Extract branch name
-      shell: bash
-      run: echo "##[set-output name=branch;]$(echo ${GITHUB_REF#refs/heads/})"
-      id: extract_branch
-    - name: Deploy 🚀
-      uses: JamesIves/github-pages-deploy-action@v4
-      with:
-        folder: build # The folder the action should deploy.
-        target-folder: ${{ steps.extract_branch.outputs.branch }}
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Use Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.1.2
+
+      - name: Install & Build
+        run: pnpm build
+        env:
+          CI: true
+          NODE_OPTIONS: --max-old-space-size=6144
+
+      - name: Verify Build Sizes (< 5 MiB) & Required Files
+        run: node scripts/verify-build-sizes.cjs
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: raise-playground-build
+          path: build
+          include-hidden-files: true
+          retention-days: 7

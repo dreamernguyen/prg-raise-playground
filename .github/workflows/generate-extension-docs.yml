@@ -1,6 +1,7 @@
 name: Generate Extension Documentation
 
-on: [push]
+on:
+  workflow_dispatch:
 permissions:
   contents: write
   pages: write
